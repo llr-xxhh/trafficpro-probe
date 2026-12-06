@@ -1,0 +1,4 @@
+# 流量分析专项平台依赖（引擎零框架；Web 与规则解析需要以下三项）
+flask>=3.0
+pyyaml>=6.0
+python-dateutil>=2.9

@@ -1,0 +1,14 @@
+# 敏感路径关键词
+# URI 命中即计分（后台、备份、配置、控制台）
+# 一行一条，# 开头为注释
+
+/admin
+/backup
+/.git
+/phpmyadmin
+/wp-admin
+/wp-login
+/config
+/.env
+/manager
+/console

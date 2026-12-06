@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>tshark-live · 实时包视图</title>
+<style>
+  :root { --bg:#0f1419; --panel:#171e26; --line:#243040; --fg:#d5dde6; --dim:#7b8a9a; --acc:#2dd4a7; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--fg); font:13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif; height:100vh; display:flex; flex-direction:column; }
+  header { padding:10px 14px; background:var(--panel); border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  header b { color:var(--acc); font-size:15px; margin-right:6px; }
+  select,input,button { background:#0d1218; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font-size:12px; }
+  input#file { width:340px; }
+  input#filter { width:180px; }
+  button { cursor:pointer; }
+  button.primary { background:var(--acc); color:#06281f; border:none; font-weight:600; }
+  button:disabled { opacity:.4; cursor:default; }
+  #status { font-size:12px; color:var(--dim); }
+  #status.on { color:var(--acc); }
+  #status.err { color:#ff7b72; }
+  #stats { margin-left:auto; font-size:12px; color:var(--dim); display:flex; gap:14px; }
+  #stats b { color:var(--fg); font-variant-numeric:tabular-nums; }
+  #banner { display:none; padding:6px 14px; background:#3a1d22; color:#ff9d95; font-size:12px; border-bottom:1px solid #5c2a32; white-space:pre-wrap; }
+  #wrap { flex:1; overflow:auto; }
+  table { width:100%; border-collapse:collapse; font:12px/1.45 Consolas,"Courier New",monospace; }
+  thead th { position:sticky; top:0; background:var(--panel); color:var(--dim); text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); font-weight:600; z-index:1; }
+  tbody td { padding:2px 10px; border-bottom:1px solid #1a2330; white-space:nowrap; }
+  tbody tr:hover { background:#1c2735; }
+  td.time { color:var(--dim); }
+  td.len { text-align:right; color:var(--dim); }
+  td.info { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:0; width:55%; }
+  .p-ICMP,.p-ICMPv6 { color:#7ee787; }
+  .p-TCP { color:#8b98a5; }
+  .p-HTTP { color:#79c0ff; }
+  .p-MQTT { color:#ffa657; }
+  .p-WS,.p-WebSocket { color:#d2a8ff; }
+  .p-DNS,.p-MDNS { color:#e3b341; }
+  .p-TLSv1\.2,.p-TLSv1\.3,.p-TLS { color:#56d4dd; }
+  .p-ARP { color:#f778ba; }
+  footer { padding:5px 14px; background:var(--panel); border-top:1px solid var(--line); font-size:11px; color:var(--dim); display:flex; gap:16px; }
+</style>
+</head>
+<body>
+<header>
+  <b>tshark-live</b>
+  <select id="mode">
+    <option value="file">PCAP 回放</option>
+    <option value="live">抓本机网卡</option>
+  </select>
+  <select id="iface" style="display:none;max-width:260px"></select>
+  <input id="file" placeholder="pcap 文件路径">
+  <select id="speed">
+    <option value="1">1×</option>
+    <option value="30">30×</option>
+    <option value="60" selected>60×</option>
+    <option value="300">300×</option>
+  </select>
+  <button id="start" class="primary">开始</button>
+  <button id="stop" disabled>停止</button>
+  <button id="pause">暂停滚动</button>
+  <button id="clear">清屏</button>
+  <input id="filter" placeholder="过滤：IP / 协议 / 关键字">
+  <span id="status">就绪</span>
+  <div id="stats">
+    <span>总包 <b id="total">0</b></span>
+    <span>显示 <b id="shown">0</b></span>
+    <span>速率 <b id="pps">0</b>/s</span>
+  </div>
+</header>
+<div id="banner"></div>
+<div id="wrap">
+<table>
+  <thead><tr>
+    <th style="width:110px">时间</th><th style="width:150px">源</th><th style="width:150px">目的</th>
+    <th style="width:90px">协议</th><th style="width:60px">长度</th><th>信息</th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+</div>
+<footer>
+  <span>引擎：tshark（Wireshark 同源）</span>
+  <span>链路：tshark -l → Go → SSE → 浏览器，渲染批量 150ms</span>
+  <span>表格保留最近 2000 行</span>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const rows = $('rows'), wrap = $('wrap');
+let total=0, shown=0, paused=false, queue=[], lastCount=0;
+const MAXROWS = 2000;
+
+fetch('/api/config').then(r=>r.json()).then(c=>{
+  if (c.defaultFile) $('file').value = c.defaultFile;
+  if (!c.tshark) showBanner('未找到 tshark：请安装 Wireshark，或启动时加 -tshark "路径\\tshark.exe"');
+});
+fetch('/api/interfaces').then(r=>r.json()).then(c=>{
+  if (c.interfaces) for (const i of c.interfaces) {
+    const o = document.createElement('option');
+    o.value = i.id; o.textContent = i.id + '. ' + i.name;
+    $('iface').appendChild(o);
+  }
+});
+
+$('mode').onchange = () => {
+  const live = $('mode').value === 'live';
+  $('iface').style.display = live ? '' : 'none';
+  $('file').style.display = live ? 'none' : '';
+  $('speed').style.display = live ? 'none' : '';
+};
+$('start').onclick = () => {
+  hideBanner();
+  const p = new URLSearchParams({mode:$('mode').value, iface:$('iface').value, file:$('file').value, speed:$('speed').value});
+  fetch('/api/start?'+p);
+};
+$('stop').onclick = () => fetch('/api/stop');
+$('pause').onclick = () => { paused=!paused; $('pause').textContent = paused?'继续滚动':'暂停滚动'; };
+$('clear').onclick = () => { rows.innerHTML=''; shown=0; $('shown').textContent=0; };
+
+function showBanner(t){ const b=$('banner'); b.textContent=t; b.style.display='block'; }
+function hideBanner(){ $('banner').style.display='none'; }
+function setStatus(t, cls){ const s=$('status'); s.textContent=t; s.className=cls||''; }
+
+const es = new EventSource('/api/stream');
+es.addEventListener('pkt', e => { total++; queue.push(e.data); });
+es.addEventListener('status', e => {
+  const [kind, msg] = e.data.split('|');
+  if (kind==='running'){ setStatus('● '+msg, 'on'); $('start').disabled=true; $('stop').disabled=false; }
+  else if (kind==='stopped'){ setStatus('已停止'); $('start').disabled=false; $('stop').disabled=true; }
+  else if (kind==='done'){ setStatus('✓ '+msg, 'on'); $('start').disabled=false; $('stop').disabled=true; }
+  else if (kind==='error'){ setStatus('出错','err'); showBanner(msg); $('start').disabled=false; $('stop').disabled=true; }
+});
+es.onerror = () => setStatus('连接断开，刷新页面重连', 'err');
+
+function fmtTime(epoch){
+  const d = new Date(epoch*1000);
+  const p = n => String(n).padStart(2,'0');
+  return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'.'+String(d.getMilliseconds()).padStart(3,'0');
+}
+
+setInterval(() => {
+  $('total').textContent = total;
+  $('pps').textContent = total - lastCount;
+  lastCount = total;
+}, 1000);
+
+setInterval(() => {
+  if (!queue.length) return;
+  const batch = queue; queue = [];
+  if (paused) return;
+  const f = $('filter').value.trim().toLowerCase();
+  const nearBottom = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 60;
+  const frag = document.createDocumentFragment();
+  let added = 0;
+  for (const line of batch) {
+    if (f && !line.toLowerCase().includes(f)) continue;
+    const c = line.split('\t');
+    if (c.length < 6) continue;
+    const tr = document.createElement('tr');
+    const cells = [fmtTime(parseFloat(c[0])), c[1], c[2], c[3], c[4], c[5]];
+    const cls = ['time','','','proto','len','info'];
+    cells.forEach((v,i) => {
+      const td = document.createElement('td');
+      td.textContent = v;
+      if (cls[i]) td.className = cls[i];
+      if (i===3) td.classList.add('p-'+v.replace(/[^A-Za-z0-9.]/g,''));
+      tr.appendChild(td);
+    });
+    frag.appendChild(tr); added++;
+  }
+  if (added) {
+    rows.appendChild(frag);
+    shown += added; $('shown').textContent = shown;
+    while (rows.rows.length > MAXROWS) rows.deleteRow(0);
+    if (nearBottom) wrap.scrollTop = wrap.scrollHeight;
+  }
+}, 150);
+</script>
+</body>
+</html>

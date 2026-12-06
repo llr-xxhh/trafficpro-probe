@@ -1,0 +1,49 @@
+rules:
+- id: few_headers
+  name: 请求头数量异常偏少
+  severity: 中危
+  scope: session
+  min_samples: 1
+  all_of:
+  - f: header_count
+    op: <
+    v: 4
+  - f: header_count
+    op: '>'
+    v: 0
+- id: long_ua
+  name: User-Agent 长度异常
+  severity: 高危
+  scope: session
+  min_samples: 1
+  all_of:
+  - f: ua_len
+    op: '>'
+    v: 512
+- id: ctl_char
+  name: 请求头含控制字符（注入特征）
+  severity: 高危
+  scope: session
+  min_samples: 1
+  all_of:
+  - f: has_ctl
+    op: ==
+    v: 1
+- id: bad_method
+  name: 非常规 HTTP 方法
+  severity: 中危
+  scope: session
+  min_samples: 1
+  all_of:
+  - f: method_ok
+    op: ==
+    v: 0
+- id: huge_uri
+  name: URI 超长（疑似注入/溢出）
+  severity: 中危
+  scope: session
+  min_samples: 1
+  all_of:
+  - f: uri_len
+    op: '>'
+    v: 2048

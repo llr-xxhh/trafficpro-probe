@@ -1,0 +1,11 @@
+# 允许的 HTTP 方法
+# 不在这里的方法判为协议异常
+# 一行一条，# 开头为注释
+
+GET
+POST
+PUT
+DELETE
+HEAD
+OPTIONS
+PATCH

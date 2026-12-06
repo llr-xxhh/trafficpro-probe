@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="aiqRwTrhBOSh91g30R4r74">
+<head data-page-node-id="bSDyXYPXuBLXVYDQCmMksQ">
+<meta charset="UTF-8" data-page-node-id="4E9mPijuEE17mBNfjixLJJ">
+<title>TrafficPro-R 功能结构图</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#2c2c2a}
+h1{font-size:18px;font-weight:500}h2{font-size:15px;font-weight:500;margin-top:36px}
+.card{border:1px solid #d3d1c7;border-radius:12px;padding:16px;margin:12px 0}
+p{font-size:13px;line-height:1.7;color:#5f5e5a}
+</style>
+</head>
+<body data-page-node-id="pXEzWdJhx6T21AqbujVatO">
+<h1 data-page-node-id="GsOc1r1lXVkL652K8X05KC">TrafficPro-R 架构图（2026-09-25）</h1>
+
+<h2 data-page-node-id="PggJfaYd1cRMpNtkIhsGJp">一、功能结构</h2>
+<div class="card" data-page-node-id="Lf8L7Q4DdLlRQCGV8BUHDV">
+<svg viewBox="0 0 680 716" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" data-page-node-id="gYZ4m1ArSAmxUcfDs2zoZS">
+  <title>TrafficPro-R 功能结构图</title>
+  <defs data-page-node-id="k9ynRP77X8HtNjYf7rezEW">
+    <marker id="arrow1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse" data-page-node-id="0gf7mdXSg0HdrDNSMsJsc6">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="WjcdG4BXgyTgTPEQtT5hMS"/>
+    </marker>
+  </defs>
+  <text class="th" x="40" y="52" font-size="15" data-page-node-id="EavYNToWRr4dT1zkgAVNa9">TrafficPro-R 功能结构</text>
+  <rect x="40" y="70" width="600" height="170" rx="20" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5" data-page-node-id="zeHpPa6Sv3jCoxw3RUVALA"/>
+  <text x="60" y="94" font-size="12" font-weight="500" fill="#085041" data-page-node-id="EnuxQULR3iUGefRzVQg6hn">前端 · 单文件 SPA（webapp/static/index.html）</text>
+  <g data-page-node-id="nA6rC4w7MRG6CZ1oJhkzn0">
+    <rect x="60" y="106" width="136" height="44" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5" data-page-node-id="CLa7T9w9vG9k01XhlBl8HY"/>
+    <text x="128" y="128" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#085041" data-page-node-id="Bc7F1IAohXJr59yFfMpzav">仪表盘</text>
+    <rect x="208" y="106" width="136" height="44" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5" data-page-node-id="b70GBEBcSFwfaOAK8Hv2yP"/>
+    <text x="276" y="128" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#085041" data-page-node-id="ym2EPGuWGCW8iCHnkiGcIU">解析流量</text>
+    <rect x="356" y="106" width="136" height="44" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5" data-page-node-id="YCAYx97Pp7nONYMMeiwDfS"/>
+    <text x="424" y="128" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#085041" data-page-node-id="JoltLjetWNBHeMHCbYytgR">会话明细</text>
+    <rect x="504" y="106" width="136" height="44" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5" data-page-node-id="vZL4uIMSM03H8sWcMdTRWu"/>
+    <text x="572" y="128" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#085041" data-page-node-id="r50kxGUKAC756zIE6s7JlN">风险检测</text>
+    <rect x="128" y="162" width="136" height="44" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5" data-page-node-id="wRunzu3PlvWB1JO1NZjpyo"/>
+    <text x="196" y="184" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#085041" data-page-node-id="NL0a2lEq8rBHlXhljLA2Bu">威胁画像</text>
+    <rect x="276" y="162" width="136" height="44" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5" data-page-node-id="xeeR7BoRbjFGMpyHd88v4D"/>
+    <text x="344" y="184" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#085041" data-page-node-id="rW1XB15foAVwQlemlsRF2Z">数据包浏览器</text>
+    <rect x="424" y="162" width="136" height="44" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5" data-page-node-id="ShVxcAG9ayEI3DJzZ5cOxs"/>
+    <text x="492" y="184" font-size="13" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#085041" data-page-node-id="Su11xES3SADbManNV3Ng6N">规则库</text>
+  </g>
+  <line x1="340" y1="242" x2="340" y2="262" stroke="#5F5E5A" stroke-width="1.5" fill="none" marker-end="url(#arrow1)" data-page-node-id="QHAUstquDtk8cfE41bdgwv"/>
+  <text x="352" y="256" font-size="12" fill="#444441" data-page-node-id="o0DmiTa63Ay3LyRdxbIHO7">HTTP API / JSON</text>
+  <rect x="40" y="264" width="600" height="76" rx="20" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5" data-page-node-id="jkJuvgSdtezxHyIpFk6j2C"/>
+  <text x="60" y="290" font-size="13" font-weight="500" fill="#0C447C" data-page-node-id="355PUnUuJ144sl7GrJw2h9">API 层 · Flask webapp（端口 5002）</text>
+  <text x="60" y="314" font-size="11" fill="#185FA5" data-page-node-id="0QoUFhklPLWgUrBTj1whRS">upload / parse_local · findings(+status) · sessions · dashboard · profile · packets · live · rules</text>
+  <line x1="340" y1="342" x2="340" y2="362" stroke="#5F5E5A" stroke-width="1.5" fill="none" marker-end="url(#arrow1)" data-page-node-id="lKIofrCuK1JQjG5A9FYoGD"/>
+  <rect x="40" y="364" width="600" height="214" rx="20" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5" data-page-node-id="cQD7UbDz6CXH6B9CmijDo3"/>
+  <text x="60" y="388" font-size="12" font-weight="500" fill="#27500A" data-page-node-id="HcfnVGd3Gqbb3aQnX1L12s">引擎层 · traffic_engine（Python）＋ Rust 引擎</text>
+  <rect x="56" y="398" width="372" height="164" rx="12" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5" data-page-node-id="N1mN8ilDdHeil5AUDD8hsx"/>
+  <text x="72" y="420" font-size="12" fill="#27500A" data-page-node-id="WJHI8QLM9qrSlxuDCMi3of">traffic_engine · 解析与检测</text>
+  <rect x="72" y="430" width="108" height="52" rx="8" fill="#C0DD97" stroke="#3B6D11" stroke-width="0.5" data-page-node-id="fMuH6vOSQCN8YGTXqz51Fe"/>
+  <text x="126" y="448" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#27500A" data-page-node-id="c18KsdfmofL8LJxyDzlaIb">tshark 流式解析</text>
+  <text x="126" y="468" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#3B6D11" data-page-node-id="QRnj3WvTTsFdVyuuxN60JD">17 字段 CSV</text>
+  <rect x="190" y="430" width="108" height="52" rx="8" fill="#C0DD97" stroke="#3B6D11" stroke-width="0.5" data-page-node-id="8qB3fCSJf14FHZNVkyPMeq"/>
+  <text x="244" y="448" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#27500A" data-page-node-id="K5GetUqQcro1ljFZzROEeI">HTTP 配对</text>
+  <text x="244" y="468" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#3B6D11" data-page-node-id="bAurQ9b0eq9sQBa3mBVd3l">keep-alive FIFO</text>
+  <rect x="308" y="430" width="108" height="52" rx="8" fill="#C0DD97" stroke="#3B6D11" stroke-width="0.5" data-page-node-id="Vdle2nu2O0IqcJrIfwVo6x"/>
+  <text x="362" y="448" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#27500A" data-page-node-id="0FrK6ts8TRotkWAR63ginr">规则扫描</text>
+  <text x="362" y="468" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#3B6D11" data-page-node-id="uZvMGs1WP78fkomgpYSzeZ">1366 正则</text>
+  <rect x="72" y="494" width="163" height="52" rx="8" fill="#C0DD97" stroke="#3B6D11" stroke-width="0.5" data-page-node-id="l9XWgN6MqIhJ2s7SLx5AHS"/>
+  <text x="153" y="512" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#27500A" data-page-node-id="vPRHQdIjor5xkvGaKLTQ3c">检测框架 StageRunner</text>
+  <text x="153" y="532" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#3B6D11" data-page-node-id="Tklqo0GFmq4qPbCPfT2nCT">6 检测器可插拔</text>
+  <rect x="245" y="494" width="163" height="52" rx="8" fill="#C0DD97" stroke="#3B6D11" stroke-width="0.5" data-page-node-id="XZPIfq5FNyQqHwUYJDZYa8"/>
+  <text x="326" y="512" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#27500A" data-page-node-id="8HACoODlgFyXs3vksfPamr">包浏览器 packets</text>
+  <text x="326" y="532" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#3B6D11" data-page-node-id="CUnvqMLVrpeIO6zRBpqcmR">hex / 流追踪 / 文件提取</text>
+  <rect x="440" y="398" width="184" height="164" rx="12" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5" data-page-node-id="xq8TaRz2nMFtpE3VVO1SBL"/>
+  <text x="456" y="420" font-size="12" fill="#633806" data-page-node-id="ACaGjmbEqZrR2BMeAWvtAR">Rust 引擎 · 性能内核</text>
+  <rect x="456" y="430" width="152" height="38" rx="8" fill="#FAC775" stroke="#854F0B" stroke-width="0.5" data-page-node-id="tBn0koLnMzehf8JPeyZd19"/>
+  <text x="532" y="449" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#412402" data-page-node-id="G72u4J2J3H32xcxV9MGV3H">编排 tshark · 解析配对</text>
+  <rect x="456" y="474" width="152" height="38" rx="8" fill="#FAC775" stroke="#854F0B" stroke-width="0.5" data-page-node-id="FVquSHY9NDOIkcQ4KSeDh6"/>
+  <text x="532" y="493" font-size="11" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#412402" data-page-node-id="f2PKd0DOGvsUoyRBdROGei">规则扫描 1366 正则（大头）</text>
+  <rect x="456" y="518" width="152" height="38" rx="8" fill="#FAC775" stroke="#854F0B" stroke-width="0.5" data-page-node-id="7DX0YiJ7SFJ6fmGaYnRSJj"/>
+  <text x="532" y="537" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#412402" data-page-node-id="auGfCF0RLWTG6NJpgixybd">alerts/dangers + 攒批落库</text>
+  <line x1="340" y1="580" x2="340" y2="600" stroke="#5F5E5A" stroke-width="1.5" fill="none" marker-end="url(#arrow1)" data-page-node-id="xQMYpS08mbwG75KJB99Hlf"/>
+  <rect x="40" y="602" width="600" height="92" rx="20" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5" data-page-node-id="D7zmhbBS5zHqiUzVcRyLjh"/>
+  <text x="60" y="628" font-size="13" font-weight="500" fill="#2C2C2A" data-page-node-id="XPALzOJXAQBLedhQnTecYc">存储 · SQLite 单文件（data/trafficpro.db · WAL ＋ busy_timeout）</text>
+  <text x="60" y="652" font-size="12" fill="#444441" data-page-node-id="7T7pUsObRnfpy3pOAU0di0">tasks · http_sessions · alerts · findings · stage_runs · rules</text>
+  <text x="60" y="674" font-size="12" fill="#444441" data-page-node-id="dCCeBWHnGfGzMHzePNrcc2">flows · tls_fingerprints · dns_messages（预留）</text>
+</svg>
+</div>
+
+<h2 data-page-node-id="rZ2zHIlKFE1W2UkHtUrlBN">二、数据流水线（pcap → 告警）</h2>
+<div class="card" data-page-node-id="NWfz8BrJR3MzbKgXZWGmIh">
+<svg viewBox="0 0 680 400" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" data-page-node-id="ucSkNwarPm1rnbHDEbq7g0">
+  <title>TrafficPro-R 数据流水线</title>
+  <defs data-page-node-id="IEVJlniocsA4S9LYyoeazr">
+    <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse" data-page-node-id="uX7kkJSCZ2i82JMIFDNxAR">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-page-node-id="CqEzORHvflbJEBPdqdlTya"/>
+    </marker>
+  </defs>
+  <text x="40" y="48" font-size="15" font-weight="500" data-page-node-id="9d5NchLAAYLcwZBKmFytzv">TrafficPro-R 数据流水线（pcap → 告警）</text>
+  <rect x="60" y="130" width="136" height="56" rx="8" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5" data-page-node-id="7w2F67hVLVLsc3AnsE4RPn"/>
+  <text x="128" y="150" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#0C447C" data-page-node-id="vaOUPtYtit2jthusMxuRgf">pcap 导入</text>
+  <text x="128" y="170" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#185FA5" data-page-node-id="FC9BjS3KsZ82S6t7Ziz7fF">上传 · 本地路径</text>
+  <line x1="198" y1="158" x2="210" y2="158" stroke="#5F5E5A" stroke-width="1.5" fill="none" marker-end="url(#arrow2)" data-page-node-id="xyxB9k5lU6zI5DokB3hEli"/>
+  <rect x="212" y="130" width="136" height="56" rx="8" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5" data-page-node-id="UCnRLwi3HLwq62vt0GKFR2"/>
+  <text x="280" y="150" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#0C447C" data-page-node-id="kfUHp6C2oOFIFfz8c9b4Hp">tshark 流式解析</text>
+  <text x="280" y="170" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#185FA5" data-page-node-id="xMOdCxgw7NZygmjujxjBLF">17 字段 CSV</text>
+  <line x1="350" y1="158" x2="362" y2="158" stroke="#5F5E5A" stroke-width="1.5" fill="none" marker-end="url(#arrow2)" data-page-node-id="cRtwUUGOKGFuA3xsYvaUXL"/>
+  <rect x="364" y="130" width="136" height="56" rx="8" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5" data-page-node-id="e91KCa1CIQnxBWA3pIFk28"/>
+  <text x="432" y="150" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#0C447C" data-page-node-id="q8UlWQvpn3CCFb9nU5cx9Q">HTTP 配对</text>
+  <text x="432" y="170" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#185FA5" data-page-node-id="bdSsSMeDUpWNVDTPWS05JK">keep-alive 请求响应对齐</text>
+  <line x1="502" y1="158" x2="514" y2="158" stroke="#5F5E5A" stroke-width="1.5" fill="none" marker-end="url(#arrow2)" data-page-node-id="8JKUWrvzuDBGA8EhkYZ7HP"/>
+  <rect x="516" y="130" width="136" height="56" rx="8" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5" data-page-node-id="K7OeQNwXxkEAgEBQB1dqgz"/>
+  <text x="584" y="150" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#0C447C" data-page-node-id="5bCLxTSAHWXMDJwRzCKtBb">规则扫描</text>
+  <text x="584" y="170" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#185FA5" data-page-node-id="dYgKGyiJKAAFaRKTDwPQKB">1366 正则命中</text>
+  <path d="M584 186 L584 246" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow2)" data-page-node-id="Fh9HVxgdwQFxG0GXmmmyAM"/>
+  <rect x="516" y="250" width="136" height="56" rx="8" fill="#D3D1C7" stroke="#5F5E5A" stroke-width="0.5" data-page-node-id="yMBWz1lnwnDx7EYG4H6gEP"/>
+  <text x="584" y="270" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#2C2C2A" data-page-node-id="2qmS9366GdXxOFXFv65q0V">会话落库</text>
+  <text x="584" y="290" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#444441" data-page-node-id="VJGEcir3ij3zKaqVlTJI0L">http_sessions + dangers</text>
+  <line x1="514" y1="278" x2="502" y2="278" stroke="#5F5E5A" stroke-width="1.5" fill="none" marker-end="url(#arrow2)" data-page-node-id="Bnxwyh6dM23pyPdz9pkiPr"/>
+  <rect x="364" y="250" width="136" height="56" rx="8" fill="#C0DD97" stroke="#3B6D11" stroke-width="0.5" data-page-node-id="Bp5EdsrqEfMgQweXJ7MMJE"/>
+  <text x="432" y="270" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#27500A" data-page-node-id="MwwFFOpWjVDbUhsLs50fiQ">检测管线</text>
+  <text x="432" y="290" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#3B6D11" data-page-node-id="wJ3ll4IaGSXXVHTY4nZQ2y">Stage3 分类 · Stage4 检测</text>
+  <line x1="362" y1="278" x2="350" y2="278" stroke="#5F5E5A" stroke-width="1.5" fill="none" marker-end="url(#arrow2)" data-page-node-id="l6BGZjkXLTrD8KywdJbRTp"/>
+  <rect x="212" y="250" width="136" height="56" rx="8" fill="#FAC775" stroke="#854F0B" stroke-width="0.5" data-page-node-id="lpR9D9xZZbue41ytFYISMa"/>
+  <text x="280" y="270" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#412402" data-page-node-id="agVYYSiRMh0a5yFlETeR16">findings 治理表</text>
+  <text x="280" y="290" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#854F0B" data-page-node-id="qK43panzEL5xHxmvpLH4hR">status · dedup_key · 版本</text>
+  <line x1="210" y1="278" x2="198" y2="278" stroke="#5F5E5A" stroke-width="1.5" fill="none" marker-end="url(#arrow2)" data-page-node-id="dHFZhXoNzb0cSkjMPulEhf"/>
+  <rect x="60" y="250" width="136" height="56" rx="8" fill="#9FE1CB" stroke="#0F6E56" stroke-width="0.5" data-page-node-id="Dh9dA6vGr7fuuQV0FmiyIE"/>
+  <text x="128" y="270" font-size="12" font-weight="500" text-anchor="middle" dominant-baseline="central" fill="#085041" data-page-node-id="c9NVydJMOXGHgmKXq3GhXB">前端页面</text>
+  <text x="128" y="290" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#0F6E56" data-page-node-id="FjwcqIddqm1RLAooqml6z7">仪表盘 · 风险页</text>
+  <line x1="280" y1="306" x2="280" y2="328" stroke="#888780" stroke-width="0.5" fill="none" stroke-dasharray="3 3" data-page-node-id="cbrygy6Fz7km6vJyojYXd9"/>
+  <rect x="60" y="330" width="440" height="44" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5" data-page-node-id="ZVR4AElMkKfbjS11FghfL6"/>
+  <text x="80" y="346" font-size="12" fill="#412402" data-page-node-id="6y5Iu8RQXVJrYMrFs2VQra">治理规则：重跑只删 status='new'，人工确认/误报结论永不被覆盖</text>
+  <text x="80" y="364" font-size="11" fill="#854F0B" data-page-node-id="G7CQDtEzNqKxsIS1MeXIK6">重跑触发器：detector_version 落后时自动重扫（stale_detectors）</text>
+</svg>
+</div>
+
+<p data-page-node-id="4o6yxdcb4jcM8aOVAUFh57">检测管线 6 个可插拔检测器：signature（规则签名）· protocol_anom（协议异常）· behavior（行为统计）· heuristic（启发式）· correlation（关联）· reputation（信誉）。调度由 detectors.yaml 驱动，可随时增删。</p>
+</body>
+</html>

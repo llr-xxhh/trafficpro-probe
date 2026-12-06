@@ -1,0 +1,39 @@
+# TrafficPro-R 检测器配置文件（灵活化总开关）
+# 说明：本文件控制检测器的"可加 / 可减 / 可进阶"。
+#   - 可减：某检测器 enabled: false 即停用，调度与前端自动跟随，数据不删。
+#   - 可进阶：level 切换算法档位（1 粗糙 → 2 进阶 → 3 精细），接口不变。
+#   - 可加：新检测器在 traffic_engine/detect/registry.py 的 BUILTIN 加一行即可，
+#           无需改本文件（除非要覆盖默认档位）。
+# 未列出的检测器使用代码里的默认值。
+
+detectors:
+  # 规则检测（Rust 签名引擎适配）—— 地基，默认开启
+  signature:
+    params: {}
+    level: 2
+    enabled: true
+
+  # 黑白名单（离线情报比对）—— 数据源在 data/intel/*.txt
+  reputation:
+    enabled: true
+
+  # 行为统计 —— 进阶示例：level 1=频率离群，2=C2心跳，3=联合
+  behavior:
+    params: {max_per_rule: 20, window_sec: 60}
+    enabled: true
+    level: 1          # 改 2 即切换为 beaconing 心跳检测
+
+  # 异常判别（协议畸形）—— 默认开启
+  protocol_anom:
+    params: {max_findings: 30}
+    enabled: true
+
+  # 启发式（多条件打分）—— level 1 可跑，2 预留
+  heuristic:
+    enabled: true
+    level: 1
+
+  # 关联（攻击链）—— 规则在 data/rules/correlation.yaml，页面可增删改
+  correlation:
+    enabled: true
+    level: 1

@@ -1,0 +1,67 @@
+rules:
+- id: beacon_http
+  name: 周期心跳（固定间隔回连）
+  severity: 高危
+  scope: ip_target
+  min_samples: 10
+  all_of:
+  - f: cv
+    op: <=
+    v: 0.15
+  - f: mode_share
+    op: '>='
+    v: 0.7
+  - f: mean_gap
+    op: <=
+    v: 3600
+- id: fixed_len_poll
+  name: 定长轮询（响应长度几乎不变）
+  severity: 中危
+  scope: ip_target
+  min_samples: 20
+  all_of:
+  - f: resp_len_cv
+    op: <=
+    v: 0.05
+  - f: mean_gap
+    op: <=
+    v: 3600
+- id: burst_scan
+  name: 高频盲试（扫描/爆破）
+  severity: 高危
+  scope: ip
+  min_samples: 100
+  all_of:
+  - f: peak_per_window
+    op: '>='
+    v: 100
+  - f: ratio_404
+    op: '>='
+    v: 0.8
+- id: slow_probe
+  name: 低速探测（长时间盲试）
+  severity: 中危
+  scope: ip
+  min_samples: 30
+  all_of:
+  - f: ratio_404
+    op: '>='
+    v: 0.8
+  - f: span_s
+    op: '>='
+    v: 300
+  - f: mean_gap
+    op: '>='
+    v: 30
+- id: fixed_body_upload
+  name: 定长上报（疑似外传/回连）
+  severity: 中危
+  scope: ip_target
+  min_samples: 10
+  all_of:
+  - f: req_body_mean
+    op: '>='
+    v: 256
+  - f: body_len_cv
+    op: <=
+    v: 0.05

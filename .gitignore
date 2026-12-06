@@ -1,0 +1,44 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 运行时数据：数据库、上传、解包缓存、日志
+data/trafficpro.db*
+data/uploads/
+data/extracted/
+data/web.log
+*.log
+
+# 第三方运行时（tshark 全套 120MB，不入库；换机器从 Wireshark 目录拷）
+lib/
+
+# Rust 构建产物
+rust-engine/target/
+
+# 临时脚本产物
+_dev/cache/
+_dev/*.png
+
+# 备份与压缩包
+*.zip
+*.7z
+*.bak
+
+# Probe runtime artifacts (captured shards, live ring, probe config with token)
+data/probes/
+data/live/
+probe.json
+probe_state.json
+ring/
+*.pcap
+
+# Probe binaries and bundled tshark: rebuild with go build, or copy from Wireshark
+realtime/tshark-live*
+realtime/ring/
+!realtime/probe.json.example
+
+# Deployment bundle: keep the install notes only (the zip is already ignored)
+部署包/*
+!部署包/安装说明.txt

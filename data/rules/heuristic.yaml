@@ -1,0 +1,71 @@
+rules:
+- id: h_no_ua
+  name: 无 UA
+  severity: 信息
+  scope: session
+  min_samples: 1
+  score: 20
+  all_of:
+  - f: no_ua
+    op: ==
+    v: 1
+- id: h_tool_ua
+  name: 工具类 UA
+  severity: 信息
+  scope: session
+  min_samples: 1
+  score: 25
+  all_of:
+  - f: tool_ua
+    op: ==
+    v: 1
+- id: h_few_headers
+  name: 请求头过少
+  severity: 信息
+  scope: session
+  min_samples: 1
+  score: 20
+  all_of:
+  - f: few_headers
+    op: ==
+    v: 1
+- id: h_special
+  name: 特殊符号密度高
+  severity: 信息
+  scope: session
+  min_samples: 1
+  score: 15
+  all_of:
+  - f: special_ratio
+    op: '>'
+    v: 0.08
+- id: h_sensitive
+  name: 敏感路径
+  severity: 信息
+  scope: session
+  min_samples: 1
+  score: 15
+  all_of:
+  - f: sensitive_path
+    op: ==
+    v: 1
+- id: h_post_dyn
+  name: POST 动态脚本
+  severity: 信息
+  scope: session
+  min_samples: 1
+  score: 10
+  all_of:
+  - f: post_dynamic
+    op: ==
+    v: 1
+- id: h_4xx
+  name: 4xx 状态
+  severity: 信息
+  scope: session
+  min_samples: 1
+  score: 10
+  all_of:
+  - f: is_4xx
+    op: ==
+    v: 1

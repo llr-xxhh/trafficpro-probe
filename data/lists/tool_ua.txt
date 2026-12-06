@@ -1,0 +1,16 @@
+# 工具类 UA 关键词
+# UA 里出现这些关键词即视为脚本/扫描器
+# 一行一条，# 开头为注释
+
+sqlmap
+nikto
+nmap
+masscan
+curl
+wget
+python
+go-http
+java/
+okhttp
+scanner
+zgrab

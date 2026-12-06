@@ -1,0 +1,10 @@
+{
+  "mode": "probe",
+  "center": "http://127.0.0.1:5004",
+  "probe_id": "probe_1795940773570",
+  "token": "6c8280eaccd850d073bf2185050e59dc",
+  "iface": "\\Device\\NPF_{CC840F01-841D-4B45-A4F5-EF3E806B89AC}",
+  "ring_mb": 100,
+  "ring_files": 4,
+  "sample_rate": 50
+}

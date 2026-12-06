@@ -1,0 +1,20 @@
+[package]
+name = "trafficpro-py"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "trafficpro"
+crate-type = ["cdylib"]
+
+[dependencies]
+trafficpro-rules = { path = "../trafficpro-rules" }
+pyo3 = { version = "0.23", features = ["abi3-py311", "extension-module"] }
+rusqlite = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+hex = "0.4"
