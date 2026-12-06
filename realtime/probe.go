@@ -16,7 +16,9 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -27,6 +29,33 @@ import (
 )
 
 const probeVersion = "1.1"
+
+// selfCaptureFilter 生成「不抓自己回传中心那条流」的抓包过滤器（BPF）。
+// 探针抓的若正好是出口网卡，上传的分片会被自己再抓一遍：下一片更大，再上传、再被抓，
+// 数据量指数增长（实测分片从 1.7MB 涨到 1GB，中心一天十几 G）。
+// 只在中心地址是 IP 时启用；域名交给 BPF 会触发 DNS 解析，还可能被 CDN 换成别的地址。
+func selfCaptureFilter() string {
+	if probeConf == nil || probeConf.Center == "" {
+		return ""
+	}
+	u, err := url.Parse(probeConf.Center)
+	if err != nil {
+		return ""
+	}
+	host := u.Hostname()
+	if net.ParseIP(host) == nil {
+		return ""
+	}
+	port := u.Port()
+	if port == "" {
+		if u.Scheme == "https" {
+			port = "443"
+		} else {
+			port = "80"
+		}
+	}
+	return fmt.Sprintf("not (host %s and port %s)", host, port)
+}
 
 type probeCfg struct {
 	Mode       string  `json:"mode"`

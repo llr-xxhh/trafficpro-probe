@@ -119,3 +119,35 @@ func TestFilterPseudo(t *testing.T) {
 		t.Fatalf("全被滤掉时应退回原列表, got %d", n)
 	}
 }
+
+func TestRingSplit(t *testing.T) {
+	cases := []struct{ totalMB, fileKB, files int }{
+		{10240, 65536, 160},
+		{1024, 65536, 16},
+		{64, 65536, 2},
+		{32, 32768, 2},
+	}
+	for _, c := range cases {
+		kb, n := ringSplit(c.totalMB)
+		if kb != c.fileKB || n != c.files {
+			t.Fatalf("ringSplit(%d) = %d,%d, 要 %d,%d", c.totalMB, kb, n, c.fileKB, c.files)
+		}
+	}
+}
+
+func TestSelfCaptureFilter(t *testing.T) {
+	old := probeConf
+	defer func() { probeConf = old }()
+	probeConf = &probeCfg{Center: "http://192.168.21.1:5002"}
+	if got := selfCaptureFilter(); got != "not (host 192.168.21.1 and port 5002)" {
+		t.Fatalf("过滤器 = %q", got)
+	}
+	probeConf = &probeCfg{Center: "http://center.local:5002"} // 域名不启用，避免触发解析
+	if got := selfCaptureFilter(); got != "" {
+		t.Fatalf("域名应返回空, 得到 %q", got)
+	}
+	probeConf = nil
+	if got := selfCaptureFilter(); got != "" {
+		t.Fatalf("非探针模式应返回空, 得到 %q", got)
+	}
+}

@@ -202,6 +202,23 @@ func ringFilesList() []string {
 	return matches
 }
 
+// ringSplit 把「断网缓存总大小」拆成 tshark 的环形参数：单文件固定 64MB，文件数由总量决定。
+// 单文件不能太大——回传是「按文件合并」，文件多大分片就多大，跟中心的 32MB 阈值对不上。
+func ringSplit(totalMB int) (fileKB, files int) {
+	const capMB = 64
+	if totalMB <= capMB {
+		if totalMB <= 0 {
+			totalMB = capMB
+		}
+		return totalMB * 1024, 2
+	}
+	files = totalMB / capMB
+	if files > 500 {
+		files = 500
+	}
+	return capMB * 1024, files
+}
+
 func runLive(ctx context.Context, iface string, gen int64) {
 	if err := os.MkdirAll(ringDir, 0o755); err != nil {
 		sendSessStatus(gen, "error|创建缓冲目录失败: "+err.Error())
@@ -215,10 +232,16 @@ func runLive(ctx context.Context, iface string, gen int64) {
 	shards, shardCur, shardLast, shardChk = nil, "", 0, time.Time{}
 	shardMu.Unlock()
 	args := append([]string{"-i", iface}, fieldArgs()...)
+	// 不抓自己回传中心的那条流：探针抓的若正好是出口网卡，上传的分片会被自己再抓一遍，
+	// 下一片更大、再上传、再被抓——数据指数增长（实测 1.7MB 涨到 1GB，中心一天十几 G）。
+	if f := selfCaptureFilter(); f != "" {
+		args = append(args, "-f", f)
+	}
 	// 同一 tshark 进程：stdout 出字段流给界面，-w 环形落盘（-F pcap 便于分片合并）
+	fileKB, files := ringSplit(ringMB)
 	args = append(args, "-w", filepath.Join(ringDir, "live.pcap"), "-F", "pcap",
-		"-b", fmt.Sprintf("filesize:%d", ringMB*1024),
-		"-b", fmt.Sprintf("files:%d", ringFiles))
+		"-b", fmt.Sprintf("filesize:%d", fileKB),
+		"-b", fmt.Sprintf("files:%d", files))
 	// tshark 被结束、驱动异常、USB 网卡掉线时不该就此停手：按退避自动重起。
 	backoff, attempts := liveBackoffMin, 0
 	for {
@@ -282,7 +305,8 @@ func runTsharkOnce(ctx context.Context, args []string, gen int64) (*exec.Cmd, st
 	if err := cmd.Start(); err != nil {
 		return nil, "启动 tshark 失败: " + err.Error()
 	}
-	sendSessStatus(gen, fmt.Sprintf("running|live 环形缓冲 %dMB×%d", ringMB, ringFiles))
+	_, files := ringSplit(ringMB)
+	sendSessStatus(gen, fmt.Sprintf("running|live 环形缓冲 %dMB（%d 个文件，每个 64MB）", ringMB, files))
 	scanDone := make(chan struct{})
 	go func() {
 		scanLines(bufio.NewScanner(stdout), func(line string) {
