@@ -141,3 +141,22 @@ python tests/run_all.py --offline  # 仅离线：规则库 / 请求体扫描 / �
 | `部署包/安装说明.txt` | 探针部署提示（tshark 依赖与 exe 由构建/拷贝得到，不入库） |
 
 被忽略的运行产物：`data/trafficpro.db*`、`data/probes/`、`lib/`（随包 tshark 120MB）、`realtime/tshark-live*`、`*.zip`、`.venv/`。
+
+## 便携版与源码的对应
+
+平时运行的是便携版（`TrafficPro-H探针版-便携版\`）：**同一份代码 + 一份 Python 运行时 + tshark 依赖 + 抓包数据**。
+便携版目录 304MB，其中本项目代码不到 1MB，其余都是运行时和产物，所以仓库只收源码，二进制按需编译。
+
+| 便携版里的位置 | 来自 | 是否入库 |
+|---|---|---|
+| `app\webapp\`、`app\traffic_engine\`、`app\docs\` | 仓库 `webapp\`、`traffic_engine\`、`docs\` | 是（中心端以便携版为准，改完同步回仓库） |
+| `app\launcher.py`、`config_baseline.yaml`、`detectors.yaml` | 仓库根同名文件 | 是 |
+| `app\realtime\tshark-live.exe`、`tshark-live-linux-amd64` | 由 `realtime\` 源码编译 | 否（`go build`） |
+| `app\lib\` | Wireshark / tshark 全套，约 121MB | 否 |
+| `runtime\python\` | 便携版 Python，约 52MB | 否 |
+| `app\data\` | 会话库与探针分片 | 否 |
+| `探针部署包.zip` | 由 `部署包\` 打包 | 否 |
+| `启动.bat`、`启动.vbs`、`停止.bat`、`便携说明.txt` | 便携版入口 | 是（入口脚本依赖上面的 `runtime\` 与 `app\` 布局） |
+
+从仓库重建便携版：拷入 `runtime\python\`，把 Wireshark 的 tshark/dumpcap 放进 `app\lib\`，在 `realtime\`
+编译两版探针放进 `app\realtime\`，再把 `webapp\`、`traffic_engine\` 等按上表拷到 `app\` 下。
