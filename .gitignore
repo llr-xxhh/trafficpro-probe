@@ -11,8 +11,9 @@ data/extracted/
 data/web.log
 *.log
 
-# 第三方运行时（tshark 全套 120MB，不入库；换机器从 Wireshark 目录拷）
-lib/
+# 第三方运行时（tshark 全套 120MB，不入库；换机器从 Wireshark 目录拷），但 lib 下的规则文件要留
+lib/*
+!lib/*.rule
 
 # Rust 构建产物
 rust-engine/target/

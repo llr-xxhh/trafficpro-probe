@@ -2,3 +2,6 @@
 flask>=3.0
 pyyaml>=6.0
 python-dateutil>=2.9
+
+# 桌面窗口外壳（launcher.py 用）；只用浏览器模式可以不装
+pywebview>=6

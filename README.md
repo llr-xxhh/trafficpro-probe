@@ -160,3 +160,43 @@ python tests/run_all.py --offline  # 仅离线：规则库 / 请求体扫描 / �
 
 从仓库重建便携版：拷入 `runtime\python\`，把 Wireshark 的 tshark/dumpcap 放进 `app\lib\`，在 `realtime\`
 编译两版探针放进 `app\realtime\`，再把 `webapp\`、`traffic_engine\` 等按上表拷到 `app\` 下。
+
+## 从仓库拉取后怎么跑
+
+仓库只含源码，缺三样运行依赖，按顺序补齐（Windows）：
+
+1. **Python 3.11+**：`trafficpro.pyd` 用 `abi3-py311` 编译，3.11 及以上通用。
+
+   ```
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r requirements.txt
+   ```
+
+2. **tshark**：装 Wireshark（默认装在 `C:/Program Files\Wireshark`，代码会自动找），
+   或把 `tshark.exe`、`dumpcap.exe` 和同目录的 dll 一起拷进 `lib\`。解析、抓包都靠它。
+
+3. **Rust 检测扩展**：仓库根 `trafficpro\trafficpro.pyd` 是预编译好的 Windows x64 版本（CPython 3.11+）。
+   改规则引擎后重建：
+
+   ```
+   cd rust-engine
+   cargo build --release -p trafficpro-py
+   copy target\release\trafficpro.dll ..\trafficpro\trafficpro.pyd
+   ```
+
+   非 Windows 平台需要在目标平台自行 `cargo build`（PyO3 abi3，源码可直接编）。
+
+启动：
+
+- 浏览器模式：`.venv\Scripts\python webapp\app.py`
+- 桌面窗口：`start_web.bat`，或 `.venv\Scripts\python launcher.py`
+- 首次启动自动建 `data\trafficpro.db`；规则在 `data\rules\`、`lib\*.rule` 和 `config_baseline.yaml`
+
+探针（可选，只有需要远程抓包时才编）：
+
+```
+cd realtime
+go build -trimpath -ldflags "-s -w -H windowsgui" -o tshark-live.exe .
+```
+
+目标机还需 Npcap（Windows）或 `tshark`（Linux）；Linux 版编译命令见上面「探针」一节。
