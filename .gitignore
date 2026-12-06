@@ -43,3 +43,6 @@ realtime/ring/
 # Deployment bundle: keep the install notes only (the zip is already ignored)
 部署包/*
 !部署包/安装说明.txt
+
+# 预编译的 Rust 扩展是运行必需（*.py[cod] 会连 .pyd 一起忽略，这里单独放行）
+!trafficpro/trafficpro.pyd
