@@ -68,16 +68,31 @@ def has_webview2() -> bool:
 
 
 def set_icon():
-    """pywebview 的 icon= 在 Windows 不生效，窗口建好后自己塞 WM_SETICON。"""
+    """pywebview 的 icon= 在 Windows 不生效，窗口建好后自己塞 WM_SETICON。
+
+    以前 cx=cy=0 取的是 ico 里第一张图（16×16），小图标和大图标都用它，
+    任务栏把 16×16 放大到 48×48，看起来就是糊的。现在小图标取 32×32、大图标取 256×256，
+    由 Windows 自己缩小，缩放比 150% 下也清楚。
+    """
     try:
         u32 = ctypes.windll.user32
+        u32.FindWindowW.restype = ctypes.c_void_p
+        u32.FindWindowW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p]
+        u32.LoadImageW.restype = ctypes.c_void_p
+        u32.LoadImageW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_uint,
+                                   ctypes.c_int, ctypes.c_int, ctypes.c_uint]
+        u32.SendMessageW.restype = ctypes.c_void_p
+        u32.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p]
+        LR_LOADFROMFILE = 0x10
         for _ in range(40):
             hwnd = u32.FindWindowW(None, TITLE)
             if hwnd:
-                hicon = u32.LoadImageW(None, str(ICON), 1, 0, 0, 0x10)
-                if hicon:
-                    u32.SendMessageW(hwnd, 0x80, 0, hicon)   # WM_SETICON small
-                    u32.SendMessageW(hwnd, 0x80, 1, hicon)   # WM_SETICON big
+                small = u32.LoadImageW(None, str(ICON), 1, 32, 32, LR_LOADFROMFILE)
+                big = u32.LoadImageW(None, str(ICON), 1, 256, 256, LR_LOADFROMFILE)
+                if small:
+                    u32.SendMessageW(hwnd, 0x80, 0, small)   # WM_SETICON, ICON_SMALL
+                if big:
+                    u32.SendMessageW(hwnd, 0x80, 1, big)     # WM_SETICON, ICON_BIG
                 return
             time.sleep(0.05)
     except Exception:
