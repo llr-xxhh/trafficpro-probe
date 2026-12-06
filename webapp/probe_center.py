@@ -13,6 +13,7 @@ import re
 import secrets
 import shutil
 import socket
+import sqlite3
 import threading
 import time
 import uuid
@@ -950,13 +951,28 @@ def maint_clean():
                     out["skipped"] += 1
 
     if d.get("vacuum"):
-        conn = _st().conn
-        try:
-            conn.commit()
-            conn.execute("VACUUM")     # 库被别的线程占着时会失败，不算致命
-            out["vacuum"] = True
-        except Exception as e:
-            _log(f"[maint] VACUUM 失败: {e}")
+        # 用独立连接压：应用自己的连接常带着读事务，VACUUM 会报 database is locked。
+        # 先 checkpoint 把 WAL 合回主库，再 VACUUM，最后把前后大小报给界面。
+        dbp = data / "trafficpro.db"
+        before = _file_bytes([dbp, data / "trafficpro.db-wal", data / "trafficpro.db-shm"])
+        if not dbp.is_file():
+            out["vacuum_error"] = "数据库文件还不存在"
+        else:
+            vc = None
+            try:
+                vc = sqlite3.connect(str(dbp), timeout=30, isolation_level=None)
+                vc.execute("PRAGMA busy_timeout=30000")
+                vc.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                vc.execute("VACUUM")
+                out["vacuum"] = True
+            except Exception as e:
+                out["vacuum_error"] = str(e)[:200]
+                _log(f"[maint] VACUUM 失败: {e}")
+            finally:
+                if vc is not None:
+                    vc.close()
+        after = _file_bytes([dbp, data / "trafficpro.db-wal", data / "trafficpro.db-shm"])
+        out["db_before"], out["db_after"] = before, after   # 单独报，别和 freed 重复算
 
     if out["logs"] or out["shards"] or out["tasks"]:
         _log(f"[maint] 清理: 日志 {out['logs']} 个, 分片 {out['shards']} 个, 任务 {out['tasks']} 个, "

@@ -175,6 +175,18 @@ def main():
         check("M6 shards_days=0 删全部分片", r["shards"] == 1 and not new_shard.exists(), r)
         r = c.post("/api/maint/clean", json={"tasks_days": 7, "vacuum": True})
         check("M7 老库没有 tasks 表也不报错", r.status_code == 200 and r.get_json()["code"] == 0, r.status_code)
+        dbp = data_dir / "trafficpro.db"
+        vc = sqlite3.connect(str(dbp))
+        vc.execute("CREATE TABLE t(x BLOB)")
+        vc.execute("INSERT INTO t VALUES(zeroblob(2000000))")
+        vc.commit()
+        vc.execute("DELETE FROM t")
+        vc.commit()
+        vc.close()
+        big = dbp.stat().st_size
+        r = c.post("/api/maint/clean", json={"vacuum": True}).get_json()["data"]
+        check("M8 压缩用独立连接把库文件缩小并回报前后大小",
+              r["vacuum"] and r["db_after"] < r["db_before"] == big and dbp.stat().st_size == r["db_after"], r)
 
         # ---------- A：不预填网卡 ----------
         n0 = len(fake_calls())

@@ -177,6 +177,11 @@ const probes = [
   check("N3 清理请求只带所选范围", mc && mc.body.shards_days === 7 && !("logs" in mc.body), JSON.stringify(mc && mc.body));
   check("N4 结果提示删了分片并显示释放量", el("maint-msg").textContent.includes("删分片 3 个")
     && el("maint-msg").textContent.includes("释放"), el("maint-msg").textContent);
+  canned["/api/maint/clean"] = { code: 0, data: { logs: 0, shards: 0, tasks: 0, sessions: 0, freed: 0,
+    skipped: 0, vacuum: true, db_before: 2291179520, db_after: 229376 } };
+  await ctx.maintClean({ vacuum: true }, "压缩数据库");
+  check("N5 压缩结果给出前后大小", el("maint-msg").textContent.includes("2.13 GB")
+    && el("maint-msg").textContent.includes("0.22 MB"), el("maint-msg").textContent);
 
   const bad = res.filter(x => !x).length;
   console.log("\n合计 %d 项，通过 %d，失败 %d", res.length, res.length - bad, bad);

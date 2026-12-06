@@ -2623,7 +2623,9 @@ async function maintClean(opt, label) {
   if (d.tasks) parts.push("删任务 " + d.tasks + " 个（会话 " + d.sessions + " 条）");
   if (d.skipped) parts.push(d.skipped + " 项被占用跳过");
   parts.push("释放 " + fmtMB(d.freed));
-  if (d.vacuum) parts.push("数据库已压缩");
+  if (d.vacuum && d.db_before !== undefined) parts.push("数据库 " + fmtMB(d.db_before) + " → " + fmtMB(d.db_after));
+  else if (d.vacuum) parts.push("数据库已压缩");
+  if (d.vacuum_error) parts.push("压缩失败: " + d.vacuum_error);
   $("maint-msg").textContent = parts.join(" · ");
   loadMaint();
 }
