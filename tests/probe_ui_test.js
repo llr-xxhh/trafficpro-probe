@@ -5,7 +5,10 @@ const portable = process.env.TP_PORTABLE || path.join(__dirname, "..", "..", "Tr
 const html = fs.readFileSync(path.join(portable, "app", "webapp", "static", "index.html"), "utf8");
 const a = html.indexOf("async function rtLoadProbes() {"), b = html.indexOf("async function rtDetail(");
 if (a < 0 || b < 0) throw new Error("没找到探针管理相关函数区间");
-const src = html.slice(a, b);
+// 数据维护那几个函数在文件更靠前的位置（fmtMB ... showPanel 之前），单独切一段拼进来
+const m1 = html.indexOf("function fmtMB(n) {"), m2 = html.indexOf("function showPanel(id, el) {");
+if (m1 < 0 || m2 < 0) throw new Error("没找到数据维护相关函数区间");
+const src = html.slice(m1, m2) + "\n" + html.slice(a, b);
 
 const els = {};
 function el(id) {
@@ -157,6 +160,23 @@ const probes = [
   ov = el("probeCfgOverlay").innerHTML;
   check("C12 中心没重启（接口缺新字段）时配置窗口仍能打开", !threw && ov.includes('id="pc-os"'), threw);
   check("C13 缺字段时提示找不到部署包与 Linux 探针程序", ov.includes("找不到「探针部署包.zip」") && ov.includes("找不到 Linux 探针程序"), "");
+
+  // 数据维护面板
+  canned["/api/maint/status"] = { code: 0, data: { log_bytes: 2048, shard_bytes: 3 * 1048576, shard_count: 4,
+    db_bytes: 2147483648, tasks: 7, sessions: 120, findings: 9 } };
+  await ctx.loadMaint();
+  const mt = el("maint-tbl").innerHTML;
+  check("N1 维护表列出日志/分片/任务/数据库四项",
+    ["运行日志", "探针分片", "任务 / 会话", "数据库文件"].every(k => mt.includes(k)), mt.slice(0, 120));
+  check("N2 体积按 MB/GB 格式化", mt.includes("2.00 GB") && mt.includes("3.0 MB"), mt.slice(0, 160));
+  canned["/api/maint/clean"] = { code: 0, data: { logs: 0, shards: 3, tasks: 0, sessions: 0,
+    freed: 3 * 1048576 + 2048, skipped: 0, vacuum: false } };
+  calls.length = 0;
+  await ctx.maintClean({ shards_days: 7 }, "删除 7 天前的分片");
+  const mc = calls.find(x => x.url.includes("/api/maint/clean"));
+  check("N3 清理请求只带所选范围", mc && mc.body.shards_days === 7 && !("logs" in mc.body), JSON.stringify(mc && mc.body));
+  check("N4 结果提示删了分片并显示释放量", el("maint-msg").textContent.includes("删分片 3 个")
+    && el("maint-msg").textContent.includes("释放"), el("maint-msg").textContent);
 
   const bad = res.filter(x => !x).length;
   console.log("\n合计 %d 项，通过 %d，失败 %d", res.length, res.length - bad, bad);

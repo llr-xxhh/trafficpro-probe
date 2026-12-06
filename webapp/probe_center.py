@@ -845,6 +845,125 @@ def _retention_once():
         _log(f"[probe-retention] {e}")
 
 
+# ---------- 数据维护：清日志 / 清旧分片 / 清旧任务 / 压缩数据库 ----------
+
+def _file_bytes(paths):
+    total = 0
+    for p in paths:
+        try:
+            total += p.stat().st_size
+        except OSError:
+            pass
+    return total
+
+
+def _shard_files():
+    root = CTX["data"] / "probes"
+    return list(root.glob("*/shard_*.pcap")) if root.is_dir() else []
+
+
+def _count(table, where="", args=()):
+    """表可能还没建（老库 / 测试环境），查不到就当 0"""
+    try:
+        return _st().conn.execute(f"SELECT COUNT(*) FROM {table} {where}", args).fetchone()[0]
+    except Exception:
+        return 0
+
+
+@bp.get("/api/maint/status")
+def maint_status():
+    data = CTX["data"]
+    shards = _shard_files()
+    return jsonify(code=0, data={
+        "log_bytes": _file_bytes([data / "web.log"]),
+        "shard_bytes": _file_bytes(shards),
+        "shard_count": len(shards),
+        "db_bytes": _file_bytes([data / "trafficpro.db", data / "trafficpro.db-wal",
+                                 data / "trafficpro.db-shm"]),
+        "tasks": _count("tasks"), "sessions": _count("http_sessions"), "findings": _count("findings")})
+
+
+@bp.post("/api/maint/clean")
+def maint_clean():
+    """按范围清理，返回释放字节与各项计数。
+
+    logs=true            清空 data/web.log
+    shards_days=N        删 N 天前的探针分片；0 = 全部（正被解析占用的会跳过并计入 skipped）
+    tasks_days=N         删 N 天前的任务，连带它的会话 / 告警 / 上传的 pcap；0 = 全部
+    vacuum=true          清理后压缩数据库，真正回收磁盘（库大时较慢）
+    """
+    d = request.get_json(silent=True) or {}
+    data = CTX["data"]
+    out = {"freed": 0, "logs": 0, "shards": 0, "tasks": 0, "sessions": 0, "skipped": 0, "vacuum": False}
+
+    if d.get("logs"):
+        p = data / "web.log"
+        if p.is_file():
+            try:
+                size = p.stat().st_size
+                p.write_text("", encoding="utf-8")
+                out["freed"] += size
+                out["logs"] = 1
+            except OSError:
+                out["skipped"] += 1
+
+    if d.get("shards_days") is not None:
+        cutoff = time.time() - float(d.get("shards_days") or 0) * 86400
+        for f in _shard_files():
+            try:
+                if f.stat().st_mtime < cutoff:
+                    size = f.stat().st_size
+                    f.unlink()
+                    out["shards"] += 1
+                    out["freed"] += size
+            except FileNotFoundError:
+                pass
+            except OSError:
+                out["skipped"] += 1   # Windows 上正被 tshark 读的分片删不掉
+
+    if d.get("tasks_days") is not None:
+        cutoff = time.strftime("%Y-%m-%d %H:%M:%S",
+                               time.localtime(time.time() - float(d.get("tasks_days") or 0) * 86400))
+        conn = _st().conn
+        try:
+            rows = conn.execute("SELECT id, pcap_path FROM tasks WHERE created_at < ?", (cutoff,)).fetchall()
+        except Exception:
+            rows = []
+        ids = [(r[0],) for r in rows]
+        if ids:
+            out["sessions"] = sum(_count("http_sessions", "WHERE task_id=?", (r[0],)) for r in rows)
+            for table in ("alerts", "findings", "http_sessions", "tasks"):
+                try:
+                    conn.executemany(f"DELETE FROM {table} WHERE {'id' if table == 'tasks' else 'task_id'}=?",
+                                     ids)
+                except Exception as e:
+                    _log(f"[maint] 删 {table} 出错: {e}")
+            conn.commit()
+            out["tasks"] = len(ids)
+            for r in rows:      # 任务上传的 pcap 一起删，避免只删库不删盘
+                p = Path(str(r[1] or ""))
+                try:
+                    if str(p).startswith(str(data)) and p.is_file():
+                        out["freed"] += p.stat().st_size
+                        p.unlink()
+                except OSError:
+                    out["skipped"] += 1
+
+    if d.get("vacuum"):
+        conn = _st().conn
+        try:
+            conn.commit()
+            conn.execute("VACUUM")     # 库被别的线程占着时会失败，不算致命
+            out["vacuum"] = True
+        except Exception as e:
+            _log(f"[maint] VACUUM 失败: {e}")
+
+    if out["logs"] or out["shards"] or out["tasks"]:
+        _log(f"[maint] 清理: 日志 {out['logs']} 个, 分片 {out['shards']} 个, 任务 {out['tasks']} 个, "
+             f"会话 {out['sessions']} 条, 释放 {out['freed'] // 1048576}MB")
+    return jsonify(code=0, data=out)
+
+
 def init(app, ctx):
     CTX.update(ctx)
     _migrate()

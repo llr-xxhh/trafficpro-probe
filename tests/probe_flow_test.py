@@ -153,6 +153,29 @@ def main():
         probe_center.PROBES.pop(pid_b, None)
         probe_center.QUEUES.pop(pid_b, None)
 
+        # ---------- M：数据维护（清日志 / 清旧分片 / 清旧任务） ----------
+        import os as _os
+        (data_dir / "web.log").write_text("x" * 1000, encoding="utf-8")
+        pdir = data_dir / "probes" / "pm"
+        pdir.mkdir(parents=True, exist_ok=True)
+        old_shard = pdir / "shard_old.pcap"
+        new_shard = pdir / "shard_new.pcap"
+        old_shard.write_bytes(b"\xd4\xc3\xb2\xa1" + b"0" * 496)
+        new_shard.write_bytes(b"\xd4\xc3\xb2\xa1" + b"0" * 196)
+        ten_days = time.time() - 10 * 86400
+        _os.utime(old_shard, (ten_days, ten_days))
+        r = c.get("/api/maint/status").get_json()["data"]
+        check("M1 状态接口统计日志与分片", r["log_bytes"] == 1000 and r["shard_count"] == 2 and r["shard_bytes"] == 700, r)
+        r = c.post("/api/maint/clean", json={"logs": True, "shards_days": 1}).get_json()["data"]
+        check("M2 清日志 + 删 1 天前的分片", r["logs"] == 1 and r["shards"] == 1 and not old_shard.exists(), r)
+        check("M3 新分片没被误删", new_shard.exists(), r)
+        check("M4 释放字节数对得上", r["freed"] == 1000 + 500, r["freed"])
+        check("M5 日志已清空", (data_dir / "web.log").stat().st_size == 0)
+        r = c.post("/api/maint/clean", json={"shards_days": 0}).get_json()["data"]
+        check("M6 shards_days=0 删全部分片", r["shards"] == 1 and not new_shard.exists(), r)
+        r = c.post("/api/maint/clean", json={"tasks_days": 7, "vacuum": True})
+        check("M7 老库没有 tasks 表也不报错", r.status_code == 200 and r.get_json()["code"] == 0, r.status_code)
+
         # ---------- A：不预填网卡 ----------
         n0 = len(fake_calls())
         start("A")

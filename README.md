@@ -200,3 +200,19 @@ go build -trimpath -ldflags "-s -w -H windowsgui" -o tshark-live.exe .
 ```
 
 目标机还需 Npcap（Windows）或 `tshark`（Linux）；Linux 版编译命令见上面「探针」一节。
+
+## 数据维护接口
+
+日志、探针分片、旧任务都会长，界面上有「数据维护」页，也可以直接调接口：
+
+- `GET /api/maint/status`：返回日志大小、分片数量与体积、数据库大小（含 WAL）、任务 / 会话 / 命中条数。
+- `POST /api/maint/clean`：按范围清理，返回释放字节与各项计数。
+
+```json
+{"logs": true}                  // 清空 data\web.log
+{"shards_days": 7}              // 删 7 天前的探针分片；0 = 全部
+{"tasks_days": 7}               // 删 7 天前的任务，连带会话 / 告警 / 上传的 pcap；0 = 全部
+{"vacuum": true}                // 压缩数据库，真正回收磁盘
+```
+
+正在被解析占用的分片会跳过并计入 `skipped`，下次再清即可。这两个接口和其他管理接口一样只允许中心本机访问。
